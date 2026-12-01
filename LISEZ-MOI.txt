@@ -1,0 +1,20 @@
+REVEIL ECOLEDIRECTE — DEMARRAGE
+===============================
+
+1. Double-clique sur « run.bat ».
+2. Le navigateur s'ouvre sur http://127.0.0.1:8765
+3. Ouvre les Reglages (roue dentee en haut a droite), puis
+   « Mon compte » pour connecter ton compte EcoleDirecte.
+
+IMPORTANT
+---------
+* Ne ferme pas la fenetre noire : c'est le serveur.
+  Si tu la fermes, le reveil ne sonne plus.
+* Ne double-clique pas sur index.html et ne lance pas un simple
+  serveur de fichiers : l'application a besoin de son serveur Python.
+* Si la page dit « Le serveur local ne repond pas » :
+  ferme la page, relance run.bat, puis rouvre l'adresse affichee.
+* Pour verifier ta connexion EcoleDirecte : diagnostic.bat
+
+Le reveil ne sonne que si l'onglet reste ouvert et si tu as clique
+sur « Activer le son ». Le serveur empeche le PC de se mettre en veille.

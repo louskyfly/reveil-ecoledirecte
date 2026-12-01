@@ -1,0 +1,20 @@
+{
+  "name": "Réveil EcoleDirecte",
+  "short_name": "Réveil ED",
+  "description": "Réveil intelligent basé sur ton emploi du temps EcoleDirecte.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#07090f",
+  "theme_color": "#07090f",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "/static/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

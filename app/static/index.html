@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d14">
+  <meta name="description" content="Analyse ton emploi du temps EcoleDirecte et réveille-toi au bon moment.">
+  <title>Réveil EcoleDirecte</title>
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="12" cy="13" r="7.2"/>
+          <path d="M12 9.5V13l2.4 1.6"/>
+          <path d="M4.6 5.6 6.4 3.8M19.4 5.6l-1.8-1.8"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>Réveil</h1>
+        <span>EcoleDirecte</span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span id="statusChip" class="chip" data-tone="muted">
+        <span class="chip-dot"></span><span id="statusText">Connexion…</span>
+      </span>
+      <button id="refreshBtn" class="icon-btn" title="Actualiser maintenant" aria-label="Actualiser">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M20 11a8 8 0 1 0-.6 4M20 5v6h-6"/>
+        </svg>
+      </button>
+      <button id="settingsBtn" class="icon-btn" title="Réglages" aria-label="Réglages">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="12" cy="12" r="3.2"/>
+          <path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.3 3h-4l-.3 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.3 2.7h4l.3-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="col-main">
+      <div id="errorBanner" class="banner hidden" role="alert"></div>
+
+      <article id="hero" class="card hero">
+        <div class="hero-top">
+          <span class="eyebrow">Prochain réveil</span>
+          <span id="alarmDay" class="pill">—</span>
+        </div>
+
+        <div id="alarmTime" class="hero-time">--:--</div>
+        <div id="alarmSub" class="hero-sub">Lecture de l'emploi du temps…</div>
+        <div id="countdown" class="countdown">—</div>
+
+        <div id="steps" class="steps"></div>
+
+        <div class="hero-actions">
+          <button id="armBtn" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+            </svg>
+            <span>Activer le son</span>
+          </button>
+          <button id="testBtn" class="btn btn-ghost">Tester l'alarme</button>
+          <button id="lateBtn" class="btn btn-warn hidden">Sonner maintenant</button>
+        </div>
+        <p class="hero-note" id="heroNote"></p>
+      </article>
+
+      <article class="card">
+        <div class="card-head card-head-timetable">
+          <h2>Emploi du temps</h2>
+          <div id="dayTabs" class="tabs" role="tablist"></div>
+        </div>
+        <div id="timeline" class="timeline"></div>
+      </article>
+    </section>
+
+    <aside class="col-side">
+      <article class="card">
+        <div class="card-head">
+          <h2>Mon matin</h2>
+          <span class="hint">recalcul instantané</span>
+        </div>
+
+        <label class="slider-row" for="prepRange">
+          <span class="slider-label">Préparation <b id="prepValue">30 min</b></span>
+          <input id="prepRange" type="range" min="0" max="120" step="5" value="30">
+        </label>
+        <label class="slider-row" for="travelRange">
+          <span class="slider-label">Trajet <b id="travelValue">15 min</b></span>
+          <input id="travelRange" type="range" min="0" max="120" step="5" value="15">
+        </label>
+        <label class="slider-row" for="marginRange">
+          <span class="slider-label">Marge de sécurité <b id="marginValue">5 min</b></span>
+          <input id="marginRange" type="range" min="0" max="30" step="1" value="5">
+        </label>
+
+        <button id="moreSettings" class="btn btn-ghost btn-sm btn-block">Tout personnaliser</button>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>Changements</h2>
+          <span class="live"><span class="live-dot"></span>en direct</span>
+        </div>
+        <div id="changes" class="changes"></div>
+        <button id="perturbBtn" class="btn btn-ghost btn-sm btn-block hidden">Simuler un imprévu</button>
+      </article>
+
+      <article class="card account-card">
+        <div class="card-head"><h2>Compte</h2></div>
+        <div id="accountBox" class="account-box"></div>
+      </article>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <span>Les cours sont actualisés en continu. Garde cet onglet ouvert (ou installe l'app) pour que le réveil sonne.</span>
+  </footer>
+
+  <!-- Réglages -->
+  <div id="settingsOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 id="settingsTitle">Réglages</h2>
+        <button id="settingsClose" class="icon-btn" aria-label="Fermer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <path d="M6 6l12 12M18 6 6 18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <section class="settings-group">
+          <h3>Calcul du réveil</h3>
+          <div class="field-grid">
+            <label class="field"><span>Préparation (min)</span><input id="setPrep" type="number" min="0" max="240" step="5"></label>
+            <label class="field"><span>Trajet (min)</span><input id="setTravel" type="number" min="0" max="240" step="5"></label>
+            <label class="field"><span>Marge (min)</span><input id="setMargin" type="number" min="0" max="120" step="1"></label>
+            <label class="field"><span>Répéter (min)</span><input id="setSnooze" type="number" min="1" max="60" step="1"></label>
+          </div>
+
+          <div class="field">
+            <span>Déclencheur</span>
+            <div class="segmented" id="modeSwitch">
+              <button type="button" data-mode="first" aria-pressed="true">Premier cours</button>
+              <button type="button" data-mode="custom" aria-pressed="false">Heure fixe</button>
+            </div>
+          </div>
+          <label class="field" id="customTimeField">
+            <span>Heure de réveil fixe</span>
+            <input id="setCustomTime" type="time">
+          </label>
+
+          <div class="field">
+            <span>Jours avec réveil</span>
+            <div class="days" id="daysPicker">
+              <button type="button" data-day="0">L</button>
+              <button type="button" data-day="1">M</button>
+              <button type="button" data-day="2">M</button>
+              <button type="button" data-day="3">J</button>
+              <button type="button" data-day="4">V</button>
+              <button type="button" data-day="5">S</button>
+              <button type="button" data-day="6">D</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-group">
+          <h3>Son & réveil</h3>
+          <label class="field">
+            <span>Musique</span>
+            <div class="inline">
+              <select id="setMusic"></select>
+              <button id="previewBtn" class="btn btn-ghost btn-sm" type="button">Écouter</button>
+            </div>
+          </label>
+          <label class="field">
+            <span>Volume <b id="volumeValue">70 %</b></span>
+            <input id="setVolume" type="range" min="0" max="100" step="5">
+          </label>
+          <div class="toggle-row">
+            <div><b>Maintenir l'écran allumé</b><small>Évite la mise en veille pendant la nuit.</small></div>
+            <label class="switch"><input id="setWakeLock" type="checkbox"><span></span></label>
+          </div>
+          <div class="toggle-row">
+            <div><b>Notifications système</b><small id="notifHint">Autorise les notifications pour être prévenu même ailleurs.</small></div>
+            <button id="notifBtn" class="btn btn-ghost btn-sm" type="button">Autoriser</button>
+          </div>
+          <p class="note">Astuce : dépose tes fichiers <code>.mp3</code> dans le dossier <code>data/music</code> pour les ajouter à la liste.</p>
+        </section>
+
+        <section class="settings-group">
+          <h3>Actualisation</h3>
+          <label class="field">
+            <span>Vérifier les changements toutes les</span>
+            <select id="setRefresh">
+              <option value="30">30 secondes</option>
+              <option value="60">1 minute</option>
+              <option value="120">2 minutes</option>
+              <option value="300">5 minutes</option>
+              <option value="600">10 minutes</option>
+            </select>
+          </label>
+          <p class="note" id="refreshNote"></p>
+        </section>
+
+        <section class="settings-group">
+          <h3>Compte EcoleDirecte</h3>
+          <div class="segmented" id="providerSwitch">
+            <button type="button" data-provider="demo" aria-pressed="true">Mode démo</button>
+            <button type="button" data-provider="ecoledirecte" aria-pressed="false">Mon compte</button>
+          </div>
+
+          <div id="loginBox">
+            <label class="field"><span>Identifiant (ou adresse e-mail)</span><input id="loginId" type="text" autocomplete="username" placeholder="prénom.nom"></label>
+            <label class="field"><span>Mot de passe</span><input id="loginPass" type="password" autocomplete="current-password" placeholder="••••••••"></label>
+            <button id="loginBtn" class="btn btn-primary btn-block" type="button">Connecter EcoleDirecte</button>
+            <p id="loginMessage" class="note"></p>
+            <div id="twoFactorBox" class="hidden"></div>
+            <p class="note">Les identifiants restent sur cet ordinateur, dans <code>data/config.json</code>. Aucun serveur tiers n'est utilisé.</p>
+            <button id="logoutBtn" class="btn btn-ghost btn-sm hidden" type="button">Déconnecter</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alarme -->
+  <div id="alarmOverlay" class="alarm hidden" role="dialog" aria-modal="true" aria-label="Réveil">
+    <div class="alarm-glow" aria-hidden="true"></div>
+    <div class="alarm-inner">
+      <div class="alarm-badge" id="alarmBadge">Réveil</div>
+      <div id="alarmClock" class="alarm-clock">07:00</div>
+      <div id="alarmTitle" class="alarm-title">C'est l'heure</div>
+      <div id="alarmMeta" class="alarm-meta"></div>
+      <div class="alarm-actions">
+        <button id="stopBtn" class="btn btn-primary btn-xl">Arrêter</button>
+        <button id="snoozeBtn" class="btn btn-ghost btn-lg">Répéter <span id="snoozeLabel">5</span> min</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
