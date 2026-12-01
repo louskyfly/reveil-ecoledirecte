@@ -7,6 +7,9 @@ Une petite application locale qui lit ton emploi du temps **EcoleDirecte**, calc
 **sonne au bon moment**. Elle vérifie l'emploi du temps en continu : si un cours est
 annulé, déplacé ou commence plus tard, l'heure du réveil est recalculée automatiquement.
 
+> **Version Android (sans PC)** : [reveil-ecoledirecte-android](https://github.com/louskyfly/reveil-ecoledirecte-android)
+> — alarme système, fonctionne application fermée, aucun ordinateur nécessaire.
+
 ```
 heure de réveil = début du premier cours − préparation − trajet − marge
 ```
