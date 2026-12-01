@@ -1,6 +1,5 @@
 # Réveil EcoleDirecte
 
-[![tests](https://github.com/louskyfly/reveil-ecoledirecte/actions/workflows/tests.yml/badge.svg)](https://github.com/louskyfly/reveil-ecoledirecte/actions/workflows/tests.yml)
 [![licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
 Une petite application locale qui lit ton emploi du temps **EcoleDirecte**, calcule l'heure
@@ -188,8 +187,7 @@ annulés, le mode heure fixe et la détection des changements.
 
 ## GitHub et déploiement
 
-Dépôt : <https://github.com/louskyfly/reveil-ecoledirecte> — tests automatiques via GitHub
-Actions à chaque envoi.
+Dépôt : <https://github.com/louskyfly/reveil-ecoledirecte> (licence MIT).
 
 **GitHub Pages ne peut pas héberger cette application.** Elle a besoin d'un serveur Python
 (proxy vers l'API EcoleDirecte, cache, SSE) et de tes identifiants. GitHub sert à versionner
